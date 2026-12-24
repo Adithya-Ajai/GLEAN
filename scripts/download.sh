@@ -19,4 +19,29 @@ python -c "from transformers import BertModel, BertTokenizer; BertTokenizer.from
 for scenes in habitat_test_scenes hm3d_example; do
   python -m habitat_sim.utils.datasets_download --uids $scenes --data-path data/ --no-replace
 done
+
+# ObjectNav episodes for the one free example home that has them. The v1 set VLFM was evaluated on has
+# no episodes in any example home; the v2 set has 28 in 00861-GLAQ4DNUx5U, with the same 6 targets.
+HOME_ID=00861-GLAQ4DNUx5U
+EPISODES=data/datasets/objectnav/hm3d/v2/val
+if [ ! -s "$EPISODES/content/${HOME_ID#*-}.json.gz" ]; then
+  get https://dl.fbaipublicfiles.com/habitat/data/datasets/objectnav/hm3d/v2/objectnav_hm3d_v2.zip data/objectnav_hm3d_v2.zip
+  mkdir -p "$EPISODES/content"
+  unzip -o -j -q data/objectnav_hm3d_v2.zip objectnav_hm3d_v2/val/val.json.gz -d "$EPISODES"
+  unzip -o -j -q data/objectnav_hm3d_v2.zip "objectnav_hm3d_v2/val/content/${HOME_ID#*-}.json.gz" -d "$EPISODES/content"
+  rm data/objectnav_hm3d_v2.zip
+else
+  echo "[have] $EPISODES"
+fi
+
+# The episodes name scenes as hm3d_v0.2/val/<home> and that folder's scene config, which lists homes
+# under example/. Links make both paths point at the downloaded example homes; nothing is moved.
+V02=data/scene_datasets/hm3d_v0.2
+mkdir -p "$V02/val"
+[ -s "$V02/hm3d_annotated_basis.scene_dataset_config.json" ] || cp data/scene_datasets/hm3d/example/hm3d_annotated_basis.scene_dataset_config.json "$V02/"
+ln -sfn ../hm3d/example "$V02/example"
+ln -sfn "../../hm3d/example/$HOME_ID" "$V02/val/$HOME_ID"
+
+# vlfm.run will not start without this placeholder file
+[ -s data/dummy_policy.pth ] || python -m vlfm.utils.generate_dummy_policy
 echo; echo "Downloads finished."

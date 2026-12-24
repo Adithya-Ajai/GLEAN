@@ -198,3 +198,8 @@ data/versioned_data/
 data/datasets/
 glean_check.log
 *.egg-info/
+
+# GLEAN: run outputs from vlfm.run
+outputs/
+tb/
+video_dir/
