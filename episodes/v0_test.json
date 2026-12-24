@@ -1,0 +1,227 @@
+{
+  "source": "HM3D ObjectNav v1 val",
+  "rule": "one episode per home: random.Random(0).randrange over each home's episodes, homes in sorted file order; index is the position in the home's content file",
+  "excluded_homes": [],
+  "episodes": [
+    {
+      "home": "00877-4ok3usBNeis",
+      "index": 49,
+      "object_category": "sofa",
+      "start_position": [
+        1.52461,
+        2.06447,
+        -0.72771
+      ],
+      "geodesic_distance": 6.826
+    },
+    {
+      "home": "00853-5cdEh9F2hJL",
+      "index": 97,
+      "object_category": "bed",
+      "start_position": [
+        11.33164,
+        0.0184,
+        -3.94563
+      ],
+      "geodesic_distance": 3.96
+    },
+    {
+      "home": "00890-6s7QHgap2fW",
+      "index": 53,
+      "object_category": "sofa",
+      "start_position": [
+        10.97903,
+        2.89944,
+        -1.34775
+      ],
+      "geodesic_distance": 14.418
+    },
+    {
+      "home": "00843-DYehNKdT76V",
+      "index": 5,
+      "object_category": "toilet",
+      "start_position": [
+        -5.42113,
+        0.30161,
+        -0.29826
+      ],
+      "geodesic_distance": 8.04
+    },
+    {
+      "home": "00824-Dd4bFSTQ8gi",
+      "index": 33,
+      "object_category": "sofa",
+      "start_position": [
+        -3.74142,
+        0.06882,
+        4.94102
+      ],
+      "geodesic_distance": 5.262
+    },
+    {
+      "home": "00880-Nfvxx8J5NCo",
+      "index": 65,
+      "object_category": "sofa",
+      "start_position": [
+        -3.40822,
+        0.18086,
+        -1.88855
+      ],
+      "geodesic_distance": 8.413
+    },
+    {
+      "home": "00829-QaLdnwvtxbs",
+      "index": 62,
+      "object_category": "chair",
+      "start_position": [
+        -5.08796,
+        0.13574,
+        -1.4583
+      ],
+      "geodesic_distance": 3.621
+    },
+    {
+      "home": "00800-TEEsavR23oF",
+      "index": 51,
+      "object_category": "sofa",
+      "start_position": [
+        -1.80134,
+        0.16338,
+        -1.40613
+      ],
+      "geodesic_distance": 6.116
+    },
+    {
+      "home": "00878-XB4GS9ShBRE",
+      "index": 38,
+      "object_category": "chair",
+      "start_position": [
+        2.29593,
+        2.79613,
+        -0.14042
+      ],
+      "geodesic_distance": 3.04
+    },
+    {
+      "home": "00873-bxsVRursffK",
+      "index": 61,
+      "object_category": "bed",
+      "start_position": [
+        -4.51905,
+        -2.97532,
+        -3.07765
+      ],
+      "geodesic_distance": 9.374
+    },
+    {
+      "home": "00891-cvZr5TUy5C5",
+      "index": 45,
+      "object_category": "sofa",
+      "start_position": [
+        -3.72745,
+        0.07216,
+        2.97145
+      ],
+      "geodesic_distance": 4.966
+    },
+    {
+      "home": "00820-mL8ThkuaVTM",
+      "index": 74,
+      "object_category": "chair",
+      "start_position": [
+        4.17292,
+        2.82399,
+        0.49773
+      ],
+      "geodesic_distance": 13.751
+    },
+    {
+      "home": "00876-mv2HUxq3B53",
+      "index": 27,
+      "object_category": "chair",
+      "start_position": [
+        9.46155,
+        0.05035,
+        1.47616
+      ],
+      "geodesic_distance": 3.795
+    },
+    {
+      "home": "00814-p53SfW6mjZe",
+      "index": 64,
+      "object_category": "tv_monitor",
+      "start_position": [
+        0.05915,
+        -2.86646,
+        6.93292
+      ],
+      "geodesic_distance": 21.969
+    },
+    {
+      "home": "00835-q3zU7Yy5E5s",
+      "index": 17,
+      "object_category": "bed",
+      "start_position": [
+        -8.03227,
+        0.03522,
+        1.29735
+      ],
+      "geodesic_distance": 4.18
+    },
+    {
+      "home": "00832-qyAac8rV8Zk",
+      "index": 36,
+      "object_category": "toilet",
+      "start_position": [
+        -9.17222,
+        0.0192,
+        2.65795
+      ],
+      "geodesic_distance": 19.254
+    },
+    {
+      "home": "00813-svBbv1Pavdk",
+      "index": 17,
+      "object_category": "plant",
+      "start_position": [
+        8.16432,
+        0.07755,
+        4.92735
+      ],
+      "geodesic_distance": 3.141
+    },
+    {
+      "home": "00802-wcojb4TFT35",
+      "index": 96,
+      "object_category": "sofa",
+      "start_position": [
+        -1.49757,
+        0.075,
+        -10.45323
+      ],
+      "geodesic_distance": 7.408
+    },
+    {
+      "home": "00848-ziup5kvtCCR",
+      "index": 12,
+      "object_category": "tv_monitor",
+      "start_position": [
+        4.74015,
+        0.02122,
+        2.95566
+      ],
+      "geodesic_distance": 5.416
+    },
+    {
+      "home": "00839-zt1RVoi7PcG",
+      "index": 79,
+      "object_category": "chair",
+      "start_position": [
+        5.2821,
+        0.11294,
+        1.7063
+      ],
+      "geodesic_distance": 4.758
+    }
+  ]
+}

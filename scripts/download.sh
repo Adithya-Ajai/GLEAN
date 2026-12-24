@@ -52,6 +52,23 @@ else
   echo "[have] $EPISODES ($(ls "$EPISODES/content" | wc -l) homes)"
 fi
 
+# With the full val homes, also the v1 val episodes VLFM's paper reports on (2000 in 20 homes). They
+# were made with the v0.1 meshes; these are v0.2, the same homes with some fixes. vlfm.run reads v1 by
+# default. The v0 test set (episodes/v0_test.json) is picked from these.
+V1=data/datasets/objectnav/hm3d/v1/val
+if [ -d data/scene_datasets/hm3d/val ]; then
+  if [ "$(ls "$V1/content" 2>/dev/null | wc -l)" -lt 20 ]; then
+    get https://dl.fbaipublicfiles.com/habitat/data/datasets/objectnav/hm3d/v1/objectnav_hm3d_v1.zip data/objectnav_hm3d_v1.zip
+    mkdir -p "$V1/content"
+    unzip -o -j -q data/objectnav_hm3d_v1.zip objectnav_hm3d_v1/val/val.json.gz -d "$V1"
+    unzip -o -j -q data/objectnav_hm3d_v1.zip "objectnav_hm3d_v1/val/content/*" -d "$V1/content"
+    rm data/objectnav_hm3d_v1.zip
+  else
+    echo "[have] $V1 ($(ls "$V1/content" | wc -l) homes)"
+  fi
+  [ -f episodes/v0_test.json ] && python scripts/episode_sets.py build episodes/v0_test.json
+fi
+
 # The episodes name scenes as hm3d_v0.2/val/<home>, with the scene config in hm3d_v0.2/.
 V02=data/scene_datasets/hm3d_v0.2
 if [ -d data/scene_datasets/hm3d/val ]; then

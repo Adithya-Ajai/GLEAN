@@ -15,9 +15,15 @@ The project decides **where to look** and **where to stand**. It is built on VLF
   - Episodes are the HM3D ObjectNav **v2** val set, not the v1 set from the VLFM paper: v1 has no episodes in any free example home. v2 has 28 in this home, with the same 6 targets. `download.sh` fetches them and links the home where the episodes expect it.
   - **8 GB is not enough for all four models on the GPU.** Measured: desktop 0.8, YOLOv7 2.2, MobileSAM 0.2, GroundingDINO 0.8, BLIP-2 2.9 GB. `vlfm.run` then ran out of memory loading its PointNav policy (peak 7.7 GB). With YOLOv7 on the CPU (`CUDA_VISIBLE_DEVICES=""` for that server only, 0.5 s per image) the peak was 6.2 GB. On the CPU YOLOv7 runs in FP32, not FP16, so its detections may differ slightly from VLFM's own setup; on Great Lakes keep it on the GPU.
   - YOLOv7's weights need `TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD=1` on PyTorch 2.7 (set in `env.sh`).
-- Not tested yet: Great Lakes, more than one episode.
+- Not tested yet: Great Lakes, more than one episode in a row.
 - **Likely Great Lakes problem:** the install runs on a login node with no GPU, so GroundingDINO probably builds without its GPU code there. The fix is probably CUDA 12.1 nvcc in the env plus `TORCH_CUDA_ARCH_LIST=8.6`, as the rtx50 path does for 12.0.
-- **Next task:** pick the ~20 v0 episodes (before tuning anything), save their results, and decide where v0 runs: the laptop needs YOLOv7 on the CPU, Great Lakes does not.
+- **Full HM3D val homes on the laptop, 2026-12-24** (Matterport API token, about 5.3 GB): 100 homes with semantics. `download.sh` fetches them when `MATTERPORT_TOKEN_ID` and `MATTERPORT_TOKEN_SECRET` are set, and then unpacks the v1 (2000 episodes, 20 homes) and v2 (1000 episodes, 36 homes) val episodes. The token lives outside the repo; never commit it or print it.
+- **v0 test set, picked 2026-12-24, before any v0 run:** `episodes/v0_test.json`. HM3D ObjectNav **v1** val, as in the VLFM paper, one episode per home in all 20 homes, `random.Random(0)`. Targets: sofa 7, chair 5, bed 3, toilet 2, tv_monitor 2, plant 1. v1 was made with the v0.1 meshes and these are v0.2, so expect small differences from the paper.
+  - In v1 every `episode_id` is "0", so episodes are identified by their position in the home's content file. `build` checks each one's start position and target.
+  - `python scripts/episode_sets.py build episodes/v0_test.json` (also run by `download.sh`) writes `data/datasets/objectnav/v0_test/val/`. Run it with `habitat.dataset.data_path=data/datasets/objectnav/v0_test/val/val.json.gz`.
+  - 20 episodes is small: a success rate from it is about ±11 points (one standard error at 50%). It is for comparing GLEAN versions on the same searches, not for claiming VLFM's paper number.
+  - Never tune on these. For looking at failures, use other v1 episodes or the v2 home `00861-GLAQ4DNUx5U`.
+- **Next task:** run v0 (VLFM unchanged) on `episodes/v0_test.json`, save per-episode results, and tag `v0`. Decide where first: the laptop needs YOLOv7 on the CPU, Great Lakes does not.
 
 ### Running one search on the laptop
 
