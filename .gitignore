@@ -186,3 +186,15 @@ habitat-lab/
 GroundingDINO/
 __pycache__/
 *.pyc
+
+# GLEAN: downloaded, not ours to commit
+yolov7/
+traced_model.pt
+data/*.pt
+data/groundingdino_swint_ogc.pth
+data/dummy_policy.pth
+data/scene_datasets/
+data/versioned_data/
+data/datasets/
+glean_check.log
+*.egg-info/
