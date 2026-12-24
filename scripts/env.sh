@@ -8,3 +8,6 @@ export PYTHONPATH="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 # Anaconda sets this to its own folder, which lists only Mesa, and Habitat then finds no CUDA device.
 export __EGL_VENDOR_LIBRARY_DIRS="/etc/glvnd/egl_vendor.d:/usr/share/glvnd/egl_vendor.d${__EGL_VENDOR_LIBRARY_DIRS:+:$__EGL_VENDOR_LIBRARY_DIRS}"
 export MAGNUM_LOG=quiet HABITAT_SIM_LOG=quiet
+# PyTorch 2.6+ refuses pickled model files by default; YOLOv7's weights are one. Only the official
+# files from download.sh are loaded. PyTorch 2.1 ignores this.
+export TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD=1
