@@ -11,9 +11,33 @@ The project decides **where to look** and **where to stand**. It is built on VLF
   - GroundingDINO's GPU code needs CUDA 12.8 nvcc and gcc 13 inside the env (the system's CUDA 12.0 can't build for RTX 50), and a two-line `value.type()` → `value.scalar_type()` patch for PyTorch 2.7. Both are in `install.sh`.
   - An active Anaconda sets `__EGL_VENDOR_LIBRARY_DIRS` to a Mesa-only folder, so Habitat found no CUDA device. `env.sh` now puts the system folders first. It also no longer passes on an outside `PYTHONPATH` (ROS Jazzy adds Python 3.12 packages to it).
 - Downloaded on the laptop: all model weights, BERT, `habitat_test_scenes` and `hm3d_example` (in `data/scene_datasets/`).
-- Not tested yet: BLIP-2 and GroundingDINO inference on real images, whether all four models fit in 8 GB, Great Lakes.
+- **First VLFM search on the laptop, 2026-12-23:** one episode in home `00861-GLAQ4DNUx5U`, target sofa. Success, 0.06 m from the goal, SPL 0.33, 90 steps, 87 s. This is one episode, not a result.
+  - Episodes are the HM3D ObjectNav **v2** val set, not the v1 set from the VLFM paper: v1 has no episodes in any free example home. v2 has 28 in this home, with the same 6 targets. `download.sh` fetches them and links the home where the episodes expect it.
+  - **8 GB is not enough for all four models on the GPU.** Measured: desktop 0.8, YOLOv7 2.2, MobileSAM 0.2, GroundingDINO 0.8, BLIP-2 2.9 GB. `vlfm.run` then ran out of memory loading its PointNav policy (peak 7.7 GB). With YOLOv7 on the CPU (`CUDA_VISIBLE_DEVICES=""` for that server only, 0.5 s per image) the peak was 6.2 GB. On the CPU YOLOv7 runs in FP32, not FP16, so its detections may differ slightly from VLFM's own setup; on Great Lakes keep it on the GPU.
+  - YOLOv7's weights need `TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD=1` on PyTorch 2.7 (set in `env.sh`).
+- Not tested yet: Great Lakes, more than one episode.
 - **Likely Great Lakes problem:** the install runs on a login node with no GPU, so GroundingDINO probably builds without its GPU code there. The fix is probably CUDA 12.1 nvcc in the env plus `TORCH_CUDA_ARCH_LIST=8.6`, as the rtx50 path does for 12.0.
-- **Next task:** run one VLFM search in the free HM3D example home on the laptop.
+- **Next task:** pick the ~20 v0 episodes (before tuning anything), save their results, and decide where v0 runs: the laptop needs YOLOv7 on the CPU, Great Lakes does not.
+
+### Running one search on the laptop
+
+`launch_vlm_servers.sh` starts the servers in tmux, whose shells run `.bashrc` and turn Anaconda and ROS back on. Start them from a shell that has run `source scripts/env.sh` instead:
+
+```bash
+source scripts/env.sh
+export MOBILE_SAM_CHECKPOINT=data/mobile_sam.pt CLASSES_PATH=vlfm/vlm/classes.txt \
+  GROUNDING_DINO_CONFIG=GroundingDINO/groundingdino/config/GroundingDINO_SwinT_OGC.py \
+  GROUNDING_DINO_WEIGHTS=data/groundingdino_swint_ogc.pth
+"$VLFM_PYTHON" -m vlfm.vlm.grounding_dino --port 12181 &
+"$VLFM_PYTHON" -m vlfm.vlm.blip2itm --port 12182 &
+"$VLFM_PYTHON" -m vlfm.vlm.sam --port 12183 &
+CUDA_VISIBLE_DEVICES="" "$VLFM_PYTHON" -m vlfm.vlm.yolov7 --port 12184 &   # CPU: 8 GB is not enough
+# wait until all four print "Running on http://localhost:...", then:
+"$VLFM_PYTHON" -m vlfm.run habitat.dataset.data_path=data/datasets/objectnav/hm3d/v2/val/val.json.gz \
+  habitat_baselines.test_episode_count=1
+```
+
+Write the data path out in full: Hydra can't parse `{split}` in a command-line override.
 
 ## Machines
 
