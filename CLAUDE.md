@@ -7,8 +7,13 @@ The project decides **where to look** and **where to stand**. It is built on VLF
 
 - The repo is VLFM (MIT license) plus setup scripts. VLFM's own code is unchanged.
 - `scripts/install.sh` was tested on a machine with no GPU: every VLFM module loads, Habitat draws a scene, and YOLOv7 and MobileSAM run.
-- Not tested yet: anything on a GPU, BLIP-2, GroundingDINO inference, downloading the scenes, Great Lakes, and the `GPU=rtx50` option.
-- **Next task:** get `scripts/check_install.sh` to print "All good" on a GPU, then run one VLFM search in the free HM3D example home.
+- **Laptop, 2026-12-23:** `GPU=rtx50 bash scripts/install.sh`, `download.sh` and `check_install.sh` all pass ("All good": 13 modules, Habitat draws on the GPU, PyTorch 2.7.1+cu128). Fixes needed on the way:
+  - GroundingDINO's GPU code needs CUDA 12.8 nvcc and gcc 13 inside the env (the system's CUDA 12.0 can't build for RTX 50), and a two-line `value.type()` → `value.scalar_type()` patch for PyTorch 2.7. Both are in `install.sh`.
+  - An active Anaconda sets `__EGL_VENDOR_LIBRARY_DIRS` to a Mesa-only folder, so Habitat found no CUDA device. `env.sh` now puts the system folders first. It also no longer passes on an outside `PYTHONPATH` (ROS Jazzy adds Python 3.12 packages to it).
+- Downloaded on the laptop: all model weights, BERT, `habitat_test_scenes` and `hm3d_example` (in `data/scene_datasets/`).
+- Not tested yet: BLIP-2 and GroundingDINO inference on real images, whether all four models fit in 8 GB, Great Lakes.
+- **Likely Great Lakes problem:** the install runs on a login node with no GPU, so GroundingDINO probably builds without its GPU code there. The fix is probably CUDA 12.1 nvcc in the env plus `TORCH_CUDA_ARCH_LIST=8.6`, as the rtx50 path does for 12.0.
+- **Next task:** run one VLFM search in the free HM3D example home on the laptop.
 
 ## Machines
 
