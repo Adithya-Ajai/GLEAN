@@ -28,10 +28,29 @@ make_env() {
 }
 torch_default() { run pip install torch==2.1.0 torchvision==0.16.0; }
 torch_rtx50() { run pip install torch==2.7.1 torchvision==0.22.1 --index-url https://download.pytorch.org/whl/cu128; }
+cuda_compiler_rtx50() {
+  # GroundingDINO compiles its own GPU code. RTX 50 cards need CUDA 12.8 or newer to compile for,
+  # and that compiler accepts gcc 14 at most, so put both in the environment.
+  "$MM" install -y -p "$ENV_DIR/py" -c conda-forge cuda-version=12.8 cuda-nvcc cuda-cudart-dev \
+    libcublas-dev libcusparse-dev libcusolver-dev libcurand-dev "gcc_linux-64=13" "gxx_linux-64=13"
+}
+GDINO_COMMIT=eeba084341aaa454ce13cb32fa7fd9282fc73a67
 vision_models() {
   run pip install "spacy<3.8" salesforce-lavis==1.0.2 "opencv-python-headless==4.5.5.64" numpy==1.26.4
-  run pip install --no-build-isolation --no-deps \
-    "git+https://github.com/IDEA-Research/GroundingDINO.git@eeba084341aaa454ce13cb32fa7fd9282fc73a67"
+  local src="$ENV_DIR/src/GroundingDINO"
+  [ -d "$src/.git" ] || git clone -q https://github.com/IDEA-Research/GroundingDINO.git "$src"
+  git -C "$src" checkout -q -f "$GDINO_COMMIT"
+  # Its GPU code calls value.type(), which PyTorch 2.7 removed. scalar_type() means the same and
+  # also works on PyTorch 2.1.
+  sed -i 's/AT_DISPATCH_FLOATING_TYPES(value\.type()/AT_DISPATCH_FLOATING_TYPES(value.scalar_type()/' \
+    "$src/groundingdino/models/GroundingDINO/csrc/MsDeformAttn/ms_deform_attn_cuda.cu"
+  if [ "$GPU" = rtx50 ]; then
+    # Compile with the environment's CUDA 12.8, not the machine's own (often too old), for RTX 50 only.
+    CUDA_HOME="$ENV_DIR/py" TORCH_CUDA_ARCH_LIST=12.0 run pip install --no-build-isolation --no-deps "$src"
+    run python -c "import torch; from groundingdino import _C"  # stop here if the GPU code did not build
+  else
+    run pip install --no-build-isolation --no-deps "$src"
+  fi
 }
 vlfm_deps() {
   run pip install "flask>=2.3.2" "seaborn>=0.12.2" "open3d>=0.17.0" timm==0.4.12 supervision==0.6.0 addict yapf pycocotools trimesh \
@@ -52,7 +71,7 @@ this_repo() {
 
 step micromamba get_micromamba
 step python_and_habitat make_env
-if [ "$GPU" = rtx50 ]; then step torch torch_rtx50; else step torch torch_default; fi
+if [ "$GPU" = rtx50 ]; then step torch torch_rtx50; step cuda_compiler cuda_compiler_rtx50; else step torch torch_default; fi
 step vision_models vision_models
 step vlfm_deps vlfm_deps
 step one_opencv one_opencv
